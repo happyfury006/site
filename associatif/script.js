@@ -1,5 +1,7 @@
 // Animations de la galaxie associative. Sans ce script, la page reste complète :
 // l'introduction s'affiche comme du texte et les astres sont fixes mais cliquables.
+// Avec WebGL, galaxie3d.js (Three.js, chargé à part) dessine toute l'introduction en 3D :
+// champ d'étoiles, saut en hyperespace et système solaire ; sans WebGL, la version CSS reste.
 (() => {
   // « Réduire les animations » : on laisse la page immobile
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -25,11 +27,12 @@
   mesurer();
 
   const origine = performance.now();
+  let galaxie3d = null;   // la scène 3D, une fois chargée
   let galaxieVisible = false;
   const tourner = (maintenant) => {
     // les orbites ne tournent que lorsque la galaxie est à l'écran : pendant le générique,
     // elles ne coûtent rien
-    if (galaxieVisible && !document.hidden) {
+    if (galaxieVisible && !document.hidden && !galaxie3d) {
       const secondes = (maintenant - origine) / 1000;
       for (const c of corps) {
         const a = ((c.depart + (360 * secondes) / c.periode) * Math.PI) / 180;
@@ -57,6 +60,7 @@
     logo: $(".intro-logo"),
     texte: $(".defilement-texte"),
     hyper: $(".hyperespace"),
+    scene: $(".intro-scene"),
     galaxie: $(".couche-galaxie"),
   };
   const dernieres = new Map();
@@ -77,13 +81,18 @@
     // hyperespace : les traits s'allongent puis s'effacent pendant que la galaxie apparaît
     poser(couches.hyper, "--hyper", etape(p, 0.78, 0.9));
     poser(couches.hyper, "--hyper-o", etape(p, 0.78, 0.82) * (1 - etape(p, 0.88, 0.95)));
-    const galaxie = etape(p, 0.86, 0.94);
+    // éclair bref à la sortie de l'hyperespace (version 3D)
+    poser(couches.scene, "--flash", 0.85 * etape(p, 0.855, 0.875) * (1 - etape(p, 0.875, 0.9)));
+    galaxie3d?.progression(p);
+    // en 3D, les noms des astres attendent que le système soit presque arrivé
+    const galaxie = galaxie3d ? etape(p, 0.91, 0.965) : etape(p, 0.86, 0.94);
     poser(couches.galaxie, "--galaxie-o", galaxie);
     poser(couches.galaxie, "--galaxie-s", 1.35 - 0.35 * etape(p, 0.86, 0.95));
+    poser(couches.galaxie, "--titre-o", galaxie3d ? etape(p, 0.9, 0.95) : 1);
     galaxieVisible = galaxie > 0;
     couches.galaxie.classList.toggle("cachee", !galaxieVisible);
     // les planètes et les lunes ne deviennent cliquables qu'une fois la galaxie arrivée
-    intro.classList.toggle("arrivee", p >= 0.9);
+    intro.classList.toggle("arrivee", p >= (galaxie3d ? 0.95 : 0.9));
   };
 
   const progression = () => {
@@ -125,7 +134,24 @@
     a.addEventListener("click", () => setTimeout(allerALaGalaxie, 0)));
   if (location.hash === "#galaxie") window.addEventListener("load", allerALaGalaxie);
 
+  // ---------- Version 3D ----------
+  import("./galaxie3d.js").then((module) => {
+    const scene = module.default({
+      scene: couches.scene,
+      systeme: document.querySelector(".systeme-solaire"),
+      petit: window.matchMedia("(max-width: 700px)").matches,
+    });
+    if (!scene) return;
+    document.documentElement.classList.add("mode-3d");
+    galaxie3d = scene;
+    requestAnimationFrame(() => { scene.remesurer(); scene.progression(affiche); });
+  }).catch(() => { /* pas de WebGL ou fichier absent : la version CSS reste en place */ });
+
   window.addEventListener("scroll", suivre, { passive: true });
   window.addEventListener("resize", sauter);
+  // hauteur réelle de la barre (elle passe sur plusieurs lignes sur téléphone) : la galaxie se place dessous
+  const barre = document.querySelector(".barre");
+  const mesurerBarre = () => document.documentElement.style.setProperty("--barre-h", `${barre.offsetHeight}px`);
+  new ResizeObserver(mesurerBarre).observe(barre);
   sauter();
 })();

@@ -1,14 +1,9 @@
 /* ZZ Wars : la galaxie associative. Aucune ligne de JavaScript : le générique est
    une animation CSS, et les fiches s'ouvrent avec :target (l'adresse #fiche-…).
    Deux univers mêlés : l'ébauche Star Wars d'origine (jaune, barre noire bordée de jaune,
-   aurebesh, sabres laser, transmissions holographiques) et l'esprit spatial du portfolio
-   (police technique, coordonnées façon tableau de bord, ciel étoilé). */
-
-@font-face {
-  font-family: "Galactic Basic";
-  src: url("polices/galbasic.ttf") format("truetype");
-  font-display: swap;
-}
+   sabres laser, transmissions holographiques) et l'esprit spatial du portfolio
+   (police technique, coordonnées façon tableau de bord, ciel étoilé). Avec WebGL,
+   galaxie3d.js redessine l'introduction et le système solaire en 3D (voir « Version 3D »). */
 
 :root {
   --fond: #03040a;
@@ -57,12 +52,6 @@ a { color: var(--cyan); }
 a:hover { color: var(--jaune); }
 :focus-visible { outline: 2px solid var(--jaune); outline-offset: 4px; }
 h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin: 0 0 0.5em; }
-.aurebesh {
-  font-family: "Galactic Basic", var(--titre);
-  letter-spacing: 0.1em;
-  color: rgba(255, 232, 31, 0.7);
-  overflow-wrap: anywhere;  /* les mots en aurebesh sont larges : ils passent à la ligne sur téléphone */
-}
 
 /* ===== Introduction pilotée par le défilement =====
    Sans JavaScript : un simple bloc de texte. Avec (classe .js) : une scène fixée à
@@ -177,7 +166,7 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   position: absolute;
   inset: 0;
   z-index: 4;
-  padding-top: 56px;  /* sous la barre de navigation */
+  padding-top: var(--barre-h, 56px);  /* sous la barre de navigation */
   opacity: var(--galaxie-o, 0);
   transform: scale(var(--galaxie-s, 1.35));
   pointer-events: none;
@@ -185,7 +174,6 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
 .js .intro.arrivee .couche-galaxie { pointer-events: auto; }
 .js .couche-galaxie.cachee { visibility: hidden; }  /* invisible pendant le générique : rien à dessiner */
 .js .couche-galaxie .entete { padding: 8px 16px 0; }
-.js .couche-galaxie .entete .aurebesh { margin-bottom: 0.2rem; font-size: clamp(0.75rem, 1.6vw, 1rem); }
 .js .couche-galaxie .entete h1 { font-size: clamp(1.6rem, 3.8vw, 2.6rem); margin-bottom: 0.2rem; }
 .js .couche-galaxie .sabre { margin: 2px auto 8px; }
 .js .couche-galaxie .sous-titre { font-size: 0.95rem; }
@@ -235,7 +223,6 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   text-decoration: none;
   text-transform: uppercase;
 }
-.barre-titre .aurebesh { margin-right: 0.6rem; font-size: 0.9rem; }
 .barre-liens { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; }
 .barre-liens a {
   font-family: var(--mono);
@@ -261,7 +248,6 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   padding: 40px 16px 8px;
   text-align: center;
 }
-.entete .aurebesh { margin: 0 0 0.6rem; font-size: clamp(0.85rem, 3.4vw, 1.3rem); }
 .entete h1 {
   font-size: clamp(2.4rem, 7vw, 4.6rem);
   text-transform: uppercase;
@@ -593,8 +579,53 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   border-bottom: 2px solid rgba(79, 195, 255, 0.5);
 }
 .contacts a:hover { color: #fff; border-bottom-color: var(--sabre-bleu); box-shadow: 0 6px 10px -6px var(--sabre-bleu); }
-.pied .aurebesh { margin: 0.4rem 0; font-size: clamp(0.7rem, 2.8vw, 0.95rem); }
 .clin-oeil { font-size: 0.8rem; opacity: 0.7; }
+
+/* ===== Version 3D (classe .mode-3d posée par script.js quand galaxie3d.js a démarré) =====
+   La toile Three.js dessine les étoiles, le saut et les astres. Les liens des planètes et des
+   lunes restent dans la page : ils deviennent des zones transparentes que galaxie3d.js place
+   chaque image sur leur astre (position, taille, ordre devant/derrière). */
+.toile-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+.mode-3d .hyperespace { display: none; }
+.mode-3d .couche-galaxie { transform: none; }
+.mode-3d .intro-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95), rgba(170, 210, 255, 0.55) 35%, transparent 75%);
+  opacity: var(--flash, 0);
+}
+.mode-3d .soleil { top: 0; left: 0; width: auto; background: none; box-shadow: none; animation: none; pointer-events: none; z-index: 1; }
+.mode-3d .soleil span { text-shadow: 0 0 10px rgba(255, 230, 150, 0.9); }
+.mode-3d .orbite-planete, .mode-3d .orbite, .mode-3d .porteur, .mode-3d .sous-systeme {
+  position: static;
+  width: auto;
+  height: 0;
+  aspect-ratio: auto;
+  border: none;
+  transform: none !important;
+}
+.mode-3d .planete, .mode-3d .lune {
+  position: absolute;
+  top: 0;
+  left: 0;
+  aspect-ratio: auto;
+  background: none;
+  box-shadow: none;
+  filter: none;
+  transition: box-shadow 0.2s ease;
+  will-change: transform;
+}
+.mode-3d .planete span { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
+/* le nom d'une lune se place du côté opposé à sa planète (--ex, --ey calculés par galaxie3d.js) */
+.mode-3d .lune span { top: 50%; left: 50%; margin: 0; transform: translate(calc(-50% + var(--ex, 0px)), calc(-50% + var(--ey, 22px))); }
+.mode-3d .couche-galaxie .entete { opacity: var(--titre-o, 1); }
+/* survol ou focus : un réticule de visée autour de l'astre */
+.mode-3d .planete:hover, .mode-3d .planete:focus-visible, .mode-3d .lune:hover, .mode-3d .lune:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 232, 31, 0.85), 0 0 26px rgba(255, 232, 31, 0.35);
+}
 
 /* ===== Mouvement réduit : script.js ne s'active pas (page immobile, intro en texte) ===== */
 @media (prefers-reduced-motion: reduce) {

@@ -3,11 +3,13 @@
 Nouvelle version de mon site de ZZ1, centrée sur mon engagement associatif à l'ISIMA. Elle est publiée sur https://julen.sometgarcia.fr/associatif/ : le déploiement du portfolio récupère ce dossier tel quel.
 
 - Un générique d'ouverture déroulant, puis une carte : la planète BDE et ses lunes (conseil d'administration, week-end d'accueil, refonte du site du BDE), et la planète Drezzing avec sa boutique en ligne.
-- Chaque astre ouvre une fiche. Aucun JavaScript : le générique est une animation CSS, et les fiches s'affichent avec `:target` (l'adresse `#fiche-…`).
+- Chaque astre ouvre une fiche, affichée avec `:target` (l'adresse `#fiche-…`), sans JavaScript.
+- L'introduction suit le défilement (`script.js`). Avec WebGL, `galaxie3d.js` la dessine en 3D avec Three.js : on avance dans les étoiles pendant le générique, le saut en hyperespace étire les étoiles, puis la caméra freine et bascule au-dessus du système solaire. Les astres restent des liens HTML, placés chaque image sur leur astre 3D. Sans WebGL, la version CSS reste ; avec « réduire les animations », la page est immobile.
+- `galaxie3d.js` est **généré** à partir de `source-3d/galaxie3d.js` par `bash associatif/source-3d/construire.sh` (Three.js et esbuild sont téléchargés le temps du calcul). Il est versionné car la page n'a droit qu'à ses propres scripts. Le déploiement ne publie pas `source-3d/`.
 - Les commentaires `<!-- À enrichir : … -->` dans `index.html` signalent les détails à compléter (années, chiffres, missions).
 
 - Trois langues : `index.html` (français, la référence), `en/index.html` et `es/index.html`. Une modification du texte se reporte à la main dans les trois fichiers ; le style et le script sont communs.
 
 Pour le prévisualiser, il suffit d'ouvrir `index.html` dans un navigateur.
 
-La police décorative Galactic Basic (freeware, ErikStormtrooper.com) est dans `polices/` avec sa notice. La version d'origine du site est à la racine du dépôt ; sa page de connexion (formulaire, `login.php`, `database.php`) a été retirée.
+La version d'origine du site est à la racine du dépôt ; sa page de connexion (formulaire, `login.php`, `database.php`) a été retirée.
