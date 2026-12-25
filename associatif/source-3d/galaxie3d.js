@@ -10,49 +10,45 @@
 // Source de ../galaxie3d.js : voir construire.sh dans ce dossier.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Color, Vector3,
-  SphereGeometry, IcosahedronGeometry, RingGeometry, BufferGeometry, Float32BufferAttribute, BufferAttribute,
-  MeshStandardMaterial, MeshBasicMaterial, LineBasicMaterial, LineDashedMaterial, ShaderMaterial,
-  Mesh, Line, LineSegments, AmbientLight, PointLight, AdditiveBlending, BackSide, DoubleSide, MathUtils,
+  SphereGeometry, BufferGeometry, Float32BufferAttribute, BufferAttribute,
+  LineBasicMaterial, LineDashedMaterial, ShaderMaterial,
+  Mesh, Line, LineSegments, AdditiveBlending, BackSide, MathUtils,
 } from "three";
+import { monde as creerMonde, animerMondes } from "./planetes.js";
 
 const etape = (p, debut, fin) => Math.min(1, Math.max(0, (p - debut) / (fin - debut)));
 const doux = (k) => k * k * (3 - 2 * k);
 const sortie = (k) => 1 - Math.pow(1 - k, 3);
 
-// Apparence de chaque astre, d'après la classe de son lien
+// Apparence de chaque astre, d'après la classe de son lien. Des mondes dans l'esprit de la saga :
+// un désert sous un soleil de plomb, un océan sous la tempête, une géante gazeuse à anneaux, des lunes
+// de glace, de forêt, de lave, des planètes-villes qui s'illuminent la nuit (motifs : voir planetes.js).
+// La taille suit l'importance : le BDE d'abord, puis Drezzing, les clubs, le bénévolat et le karting.
 const ASPECT = {
-  "planete-bde": { rayon: 1.5, c1: 0xf0913f, c2: 0x8c3514, c3: 0xffd59a, halo: 0xff9a4a, anneau: true },
-  "planete-drezzing": { rayon: 1.25, c1: 0x4ab3d6, c2: 0x1b5c86, c3: 0xd4f6ff, halo: 0x5cc8ff },
-  "lune-ca": { rayon: 0.36, c1: 0x9b9484, c2: 0x3d3a33, c3: 0xf1ece0 },
-  "lune-wea": { rayon: 0.4, c1: 0xd29a3c, c2: 0x5b3a0e, c3: 0xfff0c2 },
-  "lune-site": { rayon: 0.38, c1: 0x7d63d9, c2: 0x2b1f61, c3: 0xddd0ff },
-  "lune-boutique": { rayon: 0.4, c1: 0x48b37c, c2: 0x134a30, c3: 0xd6ffe6 },
+  "planete-bde": { rayon: 1.9, monde: "desert", halo: 0xffc27a },
+  "planete-drezzing": { rayon: 1.5, monde: "orageuse", halo: 0x5cc8ff },
+  "planete-clubs": { rayon: 1.05, monde: "gazeuse", halo: 0xffd9b8, anneau: true },
+  "planete-benevolat": { rayon: 0.95, monde: "oceanique", halo: 0x6fb6ff },
+  "planete-karting": { rayon: 0.75, monde: "rouge", halo: 0xff9a6a },
+  "lune-wea": { rayon: 0.55, monde: "foret" },
+  "lune-ca": { rayon: 0.5, monde: "rocheuse" },
+  "lune-soirees": { rayon: 0.5, monde: "ville" },
+  "lune-site": { rayon: 0.45, monde: "lave" },
+  "lune-zzevent": { rayon: 0.42, monde: "gazeuse", couleurs: [0xc9b3ff, 0x8b5cf6, 0x4c2a8a, 0xeee4ff], atmo: 0xb18cff },
+  "lune-boutique": { rayon: 0.5, monde: "ville", couleurs: [0x3e4a5a, 0x6f7d8f, 0x222a33, 0x7fe3ff], atmo: 0x8fd8ff },
+  "lune-rezzo": { rayon: 0.4, monde: "glace" },
+  "lune-isimalt": { rayon: 0.4, monde: "desert", couleurs: [0xe3a440, 0xb56d1c, 0x6e3a0e, 0xffe2a0], atmo: 0xffc163 },
+  "lune-30ans": { rayon: 0.38, monde: "rocheuse", couleurs: [0xb39b82, 0x76604d, 0xd9c6ad, 0x4d3d30] },
+  "lune-diplomes": { rayon: 0.4, monde: "glace", couleurs: [0xfff6dc, 0xf0d58a, 0xb8913a, 0xffffff], atmo: 0xffe6a0 },
 };
-// Rayons des orbites (unités de la scène)
-const ORBITE_PLANETE = [8.6, 14.6];
-const ORBITE_LUNE = [1.75, 2.3, 2.85];
-const RAYON_SYSTEME = 17;      // ce qui doit tenir dans le cadre .systeme-solaire
+// Rayons des orbites des planètes (unités de la scène), dans l'ordre du HTML
+const ORBITE_PLANETE = [9, 15.6, 20.6, 25.2, 29];
+const RAYON_SYSTEME = 30;      // ce qui doit tenir dans le cadre .systeme-solaire
+// orbite de la j-ième lune : juste au-delà de sa planète, puis tous les 0,6
+const orbiteLune = (rayonPlanete, j) => rayonPlanete + 0.8 + j * 0.6;
 
 function classeAspect(el) {
   return Object.keys(ASPECT).find((c) => el.classList.contains(c));
-}
-
-// Surface d'une planète : des bandes irrégulières en couleurs de sommets (pas de texture à charger)
-function sphereABandes(aspect, detail = 5) {
-  const g = new IcosahedronGeometry(aspect.rayon, detail);
-  const pos = g.attributes.position;
-  const couleurs = new Float32Array(pos.count * 3);
-  const a = new Color(aspect.c1), b = new Color(aspect.c2), c = new Color(aspect.c3), tmp = new Color();
-  const graine = Math.random() * 10;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) / aspect.rayon, y = pos.getY(i) / aspect.rayon, z = pos.getZ(i) / aspect.rayon;
-    const bandes = 0.5 + 0.5 * Math.sin(y * 9 + Math.sin(x * 3.1 + graine) * 1.4 + Math.cos(z * 2.3) * 0.9);
-    const taches = 0.5 + 0.5 * Math.sin(x * 13 + graine) * Math.sin(z * 11 - graine) * Math.sin(y * 7);
-    tmp.copy(b).lerp(a, bandes).lerp(c, Math.max(0, taches - 0.72) * 2.2);
-    couleurs.set([tmp.r, tmp.g, tmp.b], i * 3);
-  }
-  g.setAttribute("color", new BufferAttribute(couleurs, 3));
-  return g;
 }
 
 // Halo lumineux autour d'une sphère (bord brillant, centre transparent)
@@ -126,9 +122,8 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
   const systeme3d = new Group();
   systeme3d.visible = false;
   scene.add(systeme3d);
-  scene.add(new AmbientLight(0x30406a, 0.55));
-  const lumiere = new PointLight(0xfff1cc, 900, 0, 1.6);
-  systeme3d.add(lumiere);
+  const posSoleil = new Vector3();     // les mondes sont éclairés depuis le soleil (il arrive du fond)
+  const surfaces = [];
 
   const soleil = new Group();
   const coeur = new Mesh(new SphereGeometry(2.1, 64, 48), new ShaderMaterial({
@@ -154,21 +149,20 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
   porteurs.forEach((porteur, i) => {
     const lienPlanete = porteur.querySelector(".planete");
     const aspect = ASPECT[classeAspect(lienPlanete)];
-    const rOrbite = ORBITE_PLANETE[i] ?? 7 + i * 5;
+    const rOrbite = ORBITE_PLANETE[i] ?? 29 + (i - 4) * 4;
     systeme3d.add(cercle(rOrbite, 0xffe81f, 0.22, true));
 
     const pivot = new Group();       // se déplace sur l'orbite
     systeme3d.add(pivot);
-    const planete = new Mesh(sphereABandes(aspect), new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }));
+    const planete = creerMonde(aspect.monde, aspect.rayon, {
+      soleil: posSoleil, graine: 3 + i * 11, octaves: petit ? 5 : 6, segments: 72,
+      couleurs: aspect.couleurs, atmo: aspect.atmo ?? null, anneau: aspect.anneau,
+    });
     planete.rotation.z = 0.35;
+    surfaces.push(planete);
     pivot.add(planete);
-    pivot.add(halo(aspect.rayon * 1.28, aspect.halo, 0.8));
-    if (aspect.anneau) {
-      const anneau = new Mesh(new RingGeometry(aspect.rayon * 1.45, aspect.rayon * 2.05, 96), new MeshBasicMaterial({ color: 0xffe7c2, transparent: true, opacity: 0.2, side: DoubleSide, depthWrite: false }));
-      anneau.rotation.x = -Math.PI / 2 + 0.45;
-      anneau.rotation.y = 0.2;
-      pivot.add(anneau);
-    }
+    if (planete.userData.anneaux) pivot.add(planete.userData.anneaux);
+    pivot.add(halo(aspect.rayon * 1.22, aspect.halo, 0.45));
     const periode = Number(porteur.dataset.periode) || 120, depart = Number(porteur.dataset.depart) || 0;
     // cadrage : rayon à faire tenir dans le cadre quand on zoome sur la planète (elle et ses lunes)
     const corpsPlanete = { el: lienPlanete, objet: pivot, maille: planete, rayon: aspect.rayon, rOrbite, periode, depart, parent: null, cadrage: aspect.rayon * 2.2 };
@@ -176,10 +170,13 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
 
     [...porteur.querySelectorAll(".lune")].forEach((lienLune, j) => {
       const aspectLune = ASPECT[classeAspect(lienLune)];
-      const rLune = (ORBITE_LUNE[j] ?? 1.75 + j * 0.55) * (aspect.rayon / 0.95);
-      const orbiteLune = cercle(rLune, 0xffffff, 0.14, false);
-      pivot.add(orbiteLune);
-      const lune = new Mesh(sphereABandes(aspectLune, 3), new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+      const rLune = orbiteLune(aspect.rayon, j);
+      pivot.add(cercle(rLune, 0xffffff, 0.14, false));
+      const lune = creerMonde(aspectLune.monde, aspectLune.rayon, {
+        soleil: posSoleil, graine: 20 + i * 7 + j * 5, octaves: petit ? 4 : 5, segments: 40,
+        couleurs: aspectLune.couleurs, atmo: aspectLune.atmo ?? null,
+      });
+      surfaces.push(lune);
       const porteLune = new Group();
       porteLune.add(lune);
       pivot.add(porteLune);
@@ -209,7 +206,7 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
   // Zoom : « libre » est le réglage du visiteur (boutons, pincement, Ctrl + molette, glisser) ;
   // « focus » est l'astre visé après un clic, que la caméra suit sur son orbite ; « vue » est
   // ce qui est affiché, qui rejoint l'un ou l'autre en douceur.
-  const ZOOM_MAX = 6;
+  const ZOOM_MAX = 9;
   const libre = { zoom: 1, x: 0, z: 0 };
   const vue = { zoom: 1, x: 0, z: 0, decalage: 0 };
   let focus = null;
@@ -377,7 +374,7 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
     if (focus) {
       focus.objet.getWorldPosition(v);
       xc = v.x; zzc = v.z - systeme3d.position.z;
-      zc = Math.min(8, Math.max(1.5, RAYON_SYSTEME / focus.cadrage));
+      zc = Math.min(14, Math.max(1.5, RAYON_SYSTEME / focus.cadrage));
       // écran large : la fiche s'ouvre à droite, l'astre se place dans la place qui reste à gauche
       if (L >= 1100) dc = (L - Math.min(660, L - 32) - 48) / 2 - centre.x;
     }
@@ -392,6 +389,8 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
     // le zoom ne vaut qu'une fois arrivé : en remontant dans le générique, il s'efface
     const g = doux(etape(p, 0.9, 0.95));
     const dist = distance / (1 + (vue.zoom - 1) * g), tx = vue.x * g, tz = vue.z * g;
+    // à l'échelle du système entier, les noms des lunes se chevauchent : ils apparaissent une fois zoomé
+    conteneur.classList.toggle("lunes-nommees", 1 + (vue.zoom - 1) * g > 1.7);
     const azimut = souris.cx * (0.04 + 0.08 * k);
     const hauteur = (INCLINAISON + souris.cy * 0.05) * k - souris.cy * 0.03 * (1 - k);
     camera.position.set(tx + Math.sin(azimut) * Math.cos(hauteur) * dist, Math.sin(hauteur) * dist, tz + Math.cos(azimut) * Math.cos(hauteur) * dist);
@@ -405,6 +404,8 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
     if (systeme3d.visible) {
       coeur.material.uniforms.t.value = temps;
       soleil.rotation.y = temps * 0.05;
+      soleil.getWorldPosition(posSoleil);
+      animerMondes(surfaces, temps);
       for (const a of astres) {
         const ang = MathUtils.degToRad(a.depart + (360 * temps) / a.periode);
         a.objet.position.set(Math.cos(ang) * a.rOrbite, 0, Math.sin(ang) * a.rOrbite);

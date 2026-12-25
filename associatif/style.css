@@ -292,7 +292,7 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 12cqw;
+  width: max(10cqw, 64px);
   aspect-ratio: 1;
   display: grid;
   place-content: center;
@@ -320,8 +320,11 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
 }
 .orbite-planete { border: 1px dashed rgba(255, 232, 31, 0.18); }
 .orbite { border: 1px dashed rgba(255, 255, 255, 0.16); z-index: 3; }
-.orbite-bde { width: 46cqw; }
-.orbite-drezzing { width: 84cqw; }
+.orbite-bde { width: 28cqw; }
+.orbite-drezzing { width: 50cqw; }
+.orbite-clubs { width: 69cqw; }
+.orbite-benevolat { width: 85cqw; }
+.orbite-karting { width: 97cqw; }
 
 /* chaque astre est placé sur son cercle selon son angle --a : script.js le fait
    avancer à chaque image ; sans script, les angles ci-dessous restent fixes */
@@ -333,15 +336,26 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
 }
 .orbite-bde .porteur { --a: -150deg; }
 .orbite-drezzing .porteur { --a: 30deg; }
+.orbite-clubs .porteur { --a: 110deg; }
+.orbite-benevolat .porteur { --a: 200deg; }
+.orbite-karting .porteur { --a: 290deg; }
 .lune-ca { --a: -140deg; }
 .lune-wea { --a: -20deg; }
-.lune-site { --a: 110deg; }
+.lune-soirees { --a: 60deg; }
+.lune-site { --a: 140deg; }
+.lune-zzevent { --a: 220deg; }
 .lune-boutique { --a: -50deg; }
+.lune-rezzo { --a: 20deg; }
+.lune-isimalt { --a: 200deg; }
+.lune-30ans { --a: 90deg; }
+.lune-diplomes { --a: 270deg; }
 /* avec script.js, l'astre part du centre de son orbite et le script le déplace par un transform */
 .js .porteur, .js .lune { left: 50%; top: 50%; will-change: transform; }
 .sous-systeme { position: relative; aspect-ratio: 1; }
-.sous-bde { width: 22cqw; }
-.sous-drezzing { width: 14cqw; }
+.sous-bde { width: 16cqw; }
+.sous-drezzing { width: 10cqw; }
+.sous-clubs, .sous-benevolat { width: 8cqw; }
+.sous-karting { width: 3.6cqw; }
 
 .planete, .lune {
   position: absolute;
@@ -365,7 +379,9 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   transition: box-shadow 0.25s ease, filter 0.25s ease;
 }
 .sous-bde .planete { width: 34%; }
-.sous-drezzing .planete { width: 46%; }
+.sous-drezzing .planete { width: 50%; }
+.sous-clubs .planete, .sous-benevolat .planete { width: 45%; }
+.sous-karting .planete { width: 100%; }
 .planete:hover, .planete:focus-visible { color: #fff; filter: brightness(1.15); }
 .planete-bde {
   background: radial-gradient(circle at 34% 30%, #ffe1a1, #f0913f 42%, #8c3514 78%, #3b1206);
@@ -378,16 +394,29 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
 /* survol d'une planète : halo de sabre laser */
 .planete-bde:hover, .planete-bde:focus-visible { box-shadow: 0 0 0 3px #ff5a3c, 0 0 30px 8px rgba(255, 90, 60, 0.6); }
 .planete-drezzing:hover, .planete-drezzing:focus-visible { box-shadow: 0 0 0 3px var(--sabre-bleu), 0 0 30px 8px rgba(79, 195, 255, 0.6); }
+.planete-clubs { background: radial-gradient(circle at 34% 30%, #f6efe4, #e2b98f 42%, #8c5a48 78%, #3a2219); box-shadow: 0 0 30px rgba(226, 185, 143, 0.4), inset -8px -8px 18px rgba(0, 0, 0, 0.5); }
+.planete-benevolat { background: radial-gradient(circle at 34% 30%, #cfe8ff, #2f7fc0 45%, #0b2a5c 80%); box-shadow: 0 0 30px rgba(111, 182, 255, 0.4), inset -8px -8px 18px rgba(0, 0, 0, 0.5); }
+.planete-karting { background: radial-gradient(circle at 34% 30%, #e8a47a, #c1643a 45%, #5a2a1c 85%); box-shadow: 0 0 24px rgba(255, 154, 106, 0.4), inset -5px -5px 12px rgba(0, 0, 0, 0.5); }
+.planete-clubs:hover, .planete-clubs:focus-visible, .planete-benevolat:hover, .planete-benevolat:focus-visible,
+.planete-karting:hover, .planete-karting:focus-visible { box-shadow: 0 0 0 3px #39ff7a, 0 0 26px 6px rgba(57, 255, 122, 0.5); }
+/* petites planètes : leur nom passe dessous, comme celui des lunes */
+.sous-clubs .planete span, .sous-benevolat .planete span, .sous-karting .planete span { position: absolute; top: 100%; margin-top: 4px; font-size: clamp(0.65rem, 1.4cqw, 0.9rem); white-space: nowrap; }
 
-.sous-bde .orbite-1 { width: 56%; }
-.sous-bde .orbite-2 { width: 78%; }
-.sous-bde .orbite-3 { width: 100%; }
+.sous-bde .orbite-1 { width: 52%; }
+.sous-bde .orbite-2 { width: 64%; }
+.sous-bde .orbite-3 { width: 76%; }
+.sous-bde .orbite-4 { width: 88%; }
+.sous-bde .orbite-5 { width: 100%; }
 .sous-drezzing .orbite-1 { width: 100%; }
+.sous-clubs .orbite-1, .sous-benevolat .orbite-1 { width: 72%; }
+.sous-clubs .orbite-2, .sous-benevolat .orbite-2 { width: 100%; }
 
 .lune {
-  width: clamp(22px, 3.6cqw, 40px);
+  width: clamp(14px, 2.6cqw, 30px);
   aspect-ratio: 1;
 }
+/* petits systèmes (clubs, bénévolat) : des lunes plus petites, pour qu'elles ne cachent pas leur planète */
+.sous-clubs .lune, .sous-benevolat .lune { width: clamp(12px, 2cqw, 22px); }
 .lune span {
   position: absolute;
   top: 100%;
@@ -402,33 +431,21 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   white-space: nowrap;
 }
 .lune:hover, .lune:focus-visible { box-shadow: 0 0 0 3px #39ff7a, 0 0 22px rgba(57, 255, 122, 0.6); color: #fff; }
-.lune-ca { background: radial-gradient(circle at 35% 30%, #f1ece0, #9b9484 55%, #3d3a33); }
-.lune-wea { background: radial-gradient(circle at 35% 30%, #fff0c2, #d29a3c 55%, #5b3a0e); }
-.lune-site { background: radial-gradient(circle at 35% 30%, #ddd0ff, #7d63d9 55%, #2b1f61); }
-.lune-boutique { background: radial-gradient(circle at 35% 30%, #d6ffe6, #48b37c 55%, #134a30); }
+.lune-ca { background: radial-gradient(circle at 35% 30%, #d8d4cc, #8d8a84 55%, #3e3c38); }
+.lune-soirees { background: radial-gradient(circle at 35% 30%, #ffc870, #4a4c55 50%, #1c1d22); }
+.lune-zzevent { background: radial-gradient(circle at 35% 30%, #eee4ff, #8b5cf6 55%, #2c1a52); }
+.lune-rezzo { background: radial-gradient(circle at 35% 30%, #ffffff, #b9d3ec 55%, #4e6f92); }
+.lune-isimalt { background: radial-gradient(circle at 35% 30%, #ffe2a0, #e3a440 55%, #6e3a0e); }
+.lune-30ans { background: radial-gradient(circle at 35% 30%, #e6d6c0, #b39b82 55%, #4d3d30); }
+.lune-diplomes { background: radial-gradient(circle at 35% 30%, #ffffff, #f0d58a 55%, #8a6a24); }
+.lune-wea { background: radial-gradient(circle at 35% 30%, #9fe0b0, #356b2c 55%, #0f2a14); }
+.lune-site { background: radial-gradient(circle at 35% 30%, #ffc04a, #ff5a12 35%, #1a1412 75%); }
+.lune-boutique { background: radial-gradient(circle at 35% 30%, #7fe3ff, #3e4a5a 55%, #1a2029); }
 
 
-/* sur un petit écran, les noms des lunes encombreraient : la liste ci-dessous les reprend */
-@container (max-width: 560px) {
-  .lune span { display: none; }
-}
-
-/* ===== Liste des fiches ===== */
-.liste {
-  max-width: 560px;
-  margin: 24px auto 0;
-  padding: 0 16px;
-}
-.liste h2 {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--jaune);
-}
-.liste ul { margin: 0; padding-left: 1.2rem; }
-.liste li { margin: 0.3rem 0; }
-.liste li::marker { color: var(--jaune); }
+/* les noms des lunes encombreraient la carte : ils apparaissent au survol, au toucher ou au focus
+   (en 3D, ils apparaissent aussi une fois zoomé : voir plus bas) */
+html:not(.mode-3d) .lune:not(:hover):not(:focus-visible) span { display: none; }
 
 /* ===== Fiches : transmissions holographiques (ouvertes avec :target) ===== */
 .fiche {
@@ -621,6 +638,9 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
 .mode-3d .planete span { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
 /* le nom d'une lune se place du côté opposé à sa planète (--ex, --ey calculés par galaxie3d.js) */
 .mode-3d .lune span { top: 50%; left: 50%; margin: 0; transform: translate(calc(-50% + var(--ex, 0px)), calc(-50% + var(--ey, 22px))); }
+/* noms des lunes : visibles une fois zoomé (classe .lunes-nommees posée par galaxie3d.js), ou au survol et au focus */
+.mode-3d .lune span { transition: opacity 0.3s; }
+.mode-3d .intro-scene:not(.lunes-nommees) .lune:not(:hover):not(:focus-visible) span { opacity: 0; }
 .mode-3d .couche-galaxie .entete { opacity: var(--titre-o, 1); }
 /* survol ou focus : un réticule de visée autour de l'astre */
 .mode-3d .planete:hover, .mode-3d .planete:focus-visible, .mode-3d .lune:hover, .mode-3d .lune:focus-visible {
@@ -655,7 +675,7 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
 .zoom button:hover, .zoom button:focus-visible { border-color: var(--jaune); box-shadow: 0 0 14px rgba(255, 232, 31, 0.35); outline: none; }
 .zoom-aide { flex-basis: 100%; margin: 2px 0 0; text-align: right; font-family: var(--mono); font-size: 0.7rem; color: var(--texte-doux); }
 @media (pointer: coarse) { .zoom-aide { display: none; } }
-.mode-3d .couche-galaxie { touch-action: pan-y; }
+.mode-3d .couche-galaxie { touch-action: pan-y; -webkit-user-select: none; user-select: none; }  /* glisser ne sélectionne pas les noms */
 .mode-3d .intro-scene.zoome .couche-galaxie { touch-action: none; cursor: grab; }
 .mode-3d .intro-scene.zoome .couche-galaxie:active { cursor: grabbing; }
 /* zoomé : le titre s'efface pour laisser voir les astres qui passent dessous */

@@ -29,6 +29,7 @@
   </div>
 </nav>
 
+<main>
 <section class="intro" aria-label="Introduction">
   <div class="intro-scene">
     <div class="hyperespace" aria-hidden="true"></div>
@@ -39,10 +40,12 @@
         <p class="episode">Episode IV</p>
         <p class="episode-titre">A NEW COMMITMENT</p>
         <p>After years of silence, the padawan JSG entered the ISIMA temple to learn the ways of the computing Force: databases, data analysis and decision support. But the Force is not found only behind a screen.</p>
-        <p>To keep up with the hours of coding, the young padawan joined the school's student associations. A board member of the student union for a year, he looked after the logistics that keep the temple alive, and lent a hand with events and the treasury whenever his allies called. Between two missions, you can find him at the union's parties.</p>
-        <p>As treasurer of a welcome weekend, he kept the accounts of twenty thousand credits to welcome nearly one hundred and seventy young recruits, a five-year record, and left the next board a treasure of four thousand credits.</p>
+        <p>To keep up with the hours of coding, the young padawan joined the school's student associations. A board member of the student union for a year, he looked after the logistics that keep the temple alive, and lent a hand with events and the treasury whenever his allies called. On party nights, he watched over the union's big parties with the whole board, up to two hundred and fifty-five guests in a single night, and lent a hand to the ZZ Event, a forty-eight-hour charity livestream marathon.</p>
+        <p>Between two missions, you can find him at the Rezzo club, setting up machines for LAN parties, or at ISIMALT, where the school's beer is brewed.</p>
+        <p>As treasurer of a welcome weekend, he kept the accounts of more than twenty-five thousand credits to welcome nearly one hundred and seventy young recruits, a five-year record, and left the next board a treasure of four thousand credits.</p>
         <p>When the union's archives reached their limits, he joined the team rebuilding its website, so that every organisation can finally manage itself.</p>
         <p>With his allies, he also founded his own faction, whose records he kept: Drezzing, which dresses the school in its colours and sells its creations in its own online shop.</p>
+        <p>Away from the union, he volunteered at the temple's thirtieth anniversary and at the 2026 graduation ceremony at the Opera, and organised a karting race with his allies.</p>
         <p>For one semester, the padawan went on a mission to a distant planet, Timișoara, before returning to the temple for his final year.</p>
         <p>Today, new missions await him. Here is the map of his galaxy…</p>
       </div>
@@ -61,8 +64,10 @@
             <div class="sous-systeme sous-bde">
               <a class="planete planete-bde" href="#fiche-bde"><span>BDE</span></a>
               <div class="orbite orbite-1"><a class="lune lune-ca" data-periode="34" data-depart="-140" href="#fiche-ca" aria-label="Board of directors"><span>Board</span></a></div>
-              <div class="orbite orbite-2"><a class="lune lune-wea" data-periode="48" data-depart="-20" href="#fiche-weekend"><span>Welcome weekend</span></a></div>
-              <div class="orbite orbite-3"><a class="lune lune-site" data-periode="64" data-depart="110" href="#fiche-site"><span>BDE website</span></a></div>
+              <div class="orbite orbite-2"><a class="lune lune-wea" data-periode="44" data-depart="-20" href="#fiche-weekend"><span>Welcome weekend</span></a></div>
+              <div class="orbite orbite-3"><a class="lune lune-soirees" data-periode="54" data-depart="60" href="#fiche-soirees"><span>BDE parties</span></a></div>
+              <div class="orbite orbite-4"><a class="lune lune-site" data-periode="64" data-depart="140" href="#fiche-site"><span>BDE website</span></a></div>
+              <div class="orbite orbite-5"><a class="lune lune-zzevent" data-periode="76" data-depart="220" href="#fiche-zzevent"><span>ZZ Event</span></a></div>
             </div>
           </div>
         </div>
@@ -71,6 +76,31 @@
             <div class="sous-systeme sous-drezzing">
               <a class="planete planete-drezzing" href="#fiche-drezzing"><span>Drezzing</span></a>
               <div class="orbite orbite-1"><a class="lune lune-boutique" data-periode="40" data-depart="-50" href="#fiche-boutique"><span>Online shop</span></a></div>
+            </div>
+          </div>
+        </div>
+        <div class="orbite-planete orbite-clubs">
+          <div class="porteur" data-periode="300" data-depart="110">
+            <div class="sous-systeme sous-clubs">
+              <a class="planete planete-clubs" href="#fiche-clubs"><span>Clubs</span></a>
+              <div class="orbite orbite-1"><a class="lune lune-rezzo" data-periode="36" data-depart="20" href="#fiche-rezzo"><span>Rezzo</span></a></div>
+              <div class="orbite orbite-2"><a class="lune lune-isimalt" data-periode="50" data-depart="200" href="#fiche-isimalt"><span>ISIMALT</span></a></div>
+            </div>
+          </div>
+        </div>
+        <div class="orbite-planete orbite-benevolat">
+          <div class="porteur" data-periode="380" data-depart="200">
+            <div class="sous-systeme sous-benevolat">
+              <a class="planete planete-benevolat" href="#fiche-benevolat"><span>Volunteering</span></a>
+              <div class="orbite orbite-1"><a class="lune lune-30ans" data-periode="38" data-depart="90" href="#fiche-30ans"><span>ISIMA's 30th</span></a></div>
+              <div class="orbite orbite-2"><a class="lune lune-diplomes" data-periode="52" data-depart="270" href="#fiche-diplomes"><span>Graduation</span></a></div>
+            </div>
+          </div>
+        </div>
+        <div class="orbite-planete orbite-karting">
+          <div class="porteur" data-periode="460" data-depart="290">
+            <div class="sous-systeme sous-karting">
+              <a class="planete planete-karting" href="#fiche-karting"><span>Karting</span></a>
             </div>
           </div>
         </div>
@@ -84,38 +114,20 @@
     </div>
   </div>
 </section>
-
-<main>
-  <nav class="liste" aria-label="All files">
-    <h2>All missions</h2>
-    <ul>
-      <li><a href="#fiche-bde">The ISIMA student union (BDE)</a>
-        <ul>
-          <li><a href="#fiche-ca">Board of directors</a></li>
-          <li><a href="#fiche-weekend">Treasurer of the welcome weekend</a></li>
-          <li><a href="#fiche-site">Redesign of the BDE website</a></li>
-        </ul>
-      </li>
-      <li><a href="#fiche-drezzing">Drezzing, the association</a>
-        <ul>
-          <li><a href="#fiche-boutique">The online shop</a></li>
-        </ul>
-      </li>
-    </ul>
-  </nav>
 </main>
-
 <article class="fiche" id="fiche-bde" aria-labelledby="titre-bde">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
     <p class="fiche-type">Planet</p>
     <h2 id="titre-bde">The ISIMA student union</h2>
     <p>The student union (Bureau des élèves, BDE) brings the school to life: members, departments, clubs, events, shop and transactions. Most of my involvement in student life revolves around it.</p>
-    <p>Three moons orbit this planet:</p>
+    <p>Five moons orbit this planet:</p>
     <ul class="liens-fiche">
       <li><a href="#fiche-ca">The board of directors</a></li>
       <li><a href="#fiche-weekend">The welcome weekend, of which I was treasurer</a></li>
       <li><a href="#fiche-site">The redesign of the BDE website</a></li>
+      <li><a href="#fiche-soirees">The BDE parties</a></li>
+      <li><a href="#fiche-zzevent">The ZZ Event</a></li>
     </ul>
   </div>
 </article>
@@ -147,7 +159,7 @@
     <h2 id="titre-weekend">The welcome weekend</h2>
     <p class="role">Treasurer</p>
     <div class="chiffres">
-      <p class="chiffre"><strong>€20,000</strong> budget</p>
+      <p class="chiffre"><strong>€25,000+</strong> budget</p>
       <p class="chiffre"><strong>~170</strong> participants, a 5-year record</p>
       <p class="chiffre"><strong>+€4,000</strong> surplus</p>
     </div>
@@ -155,7 +167,7 @@
     <p>The weekend closed with a surplus of nearly €4,000. The next team thus has a real reserve fund in case of trouble, which was missing in previous years.</p>
     <div class="retiens">
       <h3>What I take from it</h3>
-      <p>Managing a €20,000 budget rigorously, from quote to final report, and planning ahead: a good result does not serve just one year, it also protects the following ones.</p>
+      <p>Managing a budget of over €25,000 rigorously, from quote to final report, and planning ahead: a good result does not serve just one year, it also protects the following ones.</p>
     </div>
     <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
   </div>
@@ -223,6 +235,127 @@
       <p>Moving forward with no model to follow: testing ideas directly on screen, and accepting to revise the architecture as the overall vision becomes clearer.</p>
     </div>
     <p class="retour-carte"><a href="/en/projets/boutique-drezzing/">See the project page →</a> · <a href="https://drezzing.fr" target="_blank" rel="noopener">drezzing.fr ↗</a> · <a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-soirees" aria-labelledby="titre-soirees">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Moon of the BDE</p>
+    <h2 id="titre-soirees">The BDE parties</h2>
+    <p class="role">Board member</p>
+    <div class="chiffres">
+      <p class="chiffre"><strong>4</strong> parties a year</p>
+      <p class="chiffre"><strong>255</strong> guests, attendance record</p>
+    </div>
+    <p>The BDE holds four parties during the year. The attendance record at one of them is 255 people. Running them smoothly takes the whole board of directors, and I did my part:</p>
+    <ul>
+      <li>the cloakroom and the entrance;</li>
+      <li>serving at the bar;</li>
+      <li>looking after people in difficulty (alcohol or otherwise) and the designated driver scheme (SAM);</li>
+      <li>rounds to know at all times what is happening at the party.</li>
+    </ul>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-zzevent" aria-labelledby="titre-zzevent">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Moon of the BDE</p>
+    <h2 id="titre-zzevent">The ZZ Event</h2>
+    <p class="role">Member of the organising team</p>
+    <p>The ZZ Event is a 48-hour charity livestream marathon. As a BDE member, I took part in organising it.</p>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-clubs" aria-labelledby="titre-clubs">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Planet</p>
+    <h2 id="titre-clubs">The clubs</h2>
+    <p class="role">Volunteer member</p>
+    <p>The school's clubs orbit around the BDE. I was a member of two of them:</p>
+    <ul class="liens-fiche">
+      <li><a href="#fiche-rezzo">Rezzo, the video game club</a></li>
+      <li><a href="#fiche-isimalt">ISIMALT, the beer brewing club</a></li>
+    </ul>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-rezzo" aria-labelledby="titre-rezzo">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Moon of the clubs</p>
+    <h2 id="titre-rezzo">Rezzo</h2>
+    <p class="role">Volunteer member</p>
+    <p>Rezzo is the school's video game club. I lent a hand with:</p>
+    <ul>
+      <li>setting up the equipment for LAN parties;</li>
+      <li>organising events.</li>
+    </ul>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-isimalt" aria-labelledby="titre-isimalt">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Moon of the clubs</p>
+    <h2 id="titre-isimalt">ISIMALT</h2>
+    <p class="role">Member</p>
+    <p>ISIMALT is the school's beer brewing club. Every year, the club builds up a production reserve and creates friendly moments around tastings.</p>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-benevolat" aria-labelledby="titre-benevolat">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Planet</p>
+    <h2 id="titre-benevolat">Volunteering for the school</h2>
+    <p class="role">Volunteer</p>
+    <p>Outside the BDE, I also gave my time at two big moments in the life of the school:</p>
+    <ul class="liens-fiche">
+      <li><a href="#fiche-30ans">ISIMA's 30th anniversary</a></li>
+      <li><a href="#fiche-diplomes">The graduation ceremony of the class of 2026</a></li>
+    </ul>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-30ans" aria-labelledby="titre-30ans">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Moon of volunteering</p>
+    <h2 id="titre-30ans">ISIMA's 30th anniversary</h2>
+    <p class="role">Volunteer</p>
+    <p>I volunteered during the celebration of ISIMA's 30th anniversary, held at the school.</p>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-diplomes" aria-labelledby="titre-diplomes">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Moon of volunteering</p>
+    <h2 id="titre-diplomes">The 2026 graduation ceremony</h2>
+    <p class="role">Volunteer</p>
+    <p>I volunteered at the graduation ceremony of the class of 2026, at the Opera house in Clermont-Ferrand.</p>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
+  </div>
+</article>
+
+<article class="fiche" id="fiche-karting" aria-labelledby="titre-karting">
+  <div class="fiche-cadre">
+    <a class="fermer" href="#galaxie" aria-label="Close the file">×</a>
+    <p class="fiche-type">Planet</p>
+    <h2 id="titre-karting">A karting event</h2>
+    <p class="role">Co-organiser · project management course</p>
+    <p>As part of the project management course, I organised a karting event with classmates: a competition, and a friendly get-together at an affordable price.</p>
+    <p class="retour-carte"><a href="#galaxie">← Back to the map</a></p>
   </div>
 </article>
 
