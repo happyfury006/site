@@ -129,7 +129,14 @@
     window.scrollTo({ top: intro.offsetTop + 0.96 * course, behavior: "instant" });
     sauter();
   };
-  window.addEventListener("hashchange", () => { if (location.hash === "#galaxie") allerALaGalaxie(); });
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#galaxie") allerALaGalaxie();
+    if (!galaxie3d) return;
+    // fiche ouverte (depuis une autre fiche, par exemple) : la caméra va sur son astre ;
+    // fiche fermée : elle revient au réglage choisi
+    const astre = location.hash.startsWith("#fiche-") && document.querySelector(`.systeme-solaire a[href="${location.hash}"]`);
+    galaxie3d.viser(galaxieVisible && astre ? astre : null);
+  });
   document.querySelectorAll('a[href="#galaxie"]').forEach((a) =>
     a.addEventListener("click", () => setTimeout(allerALaGalaxie, 0)));
   if (location.hash === "#galaxie") window.addEventListener("load", allerALaGalaxie);
@@ -145,6 +152,24 @@
     document.documentElement.classList.add("mode-3d");
     galaxie3d = scene;
     requestAnimationFrame(() => { scene.remesurer(); scene.progression(affiche); });
+
+    // Clic sur un astre : la caméra plonge d'abord vers lui, puis sa fiche s'ouvre
+    let attente = 0;
+    document.querySelector(".systeme-solaire").addEventListener("click", (e) => {
+      const lien = e.target.closest(".planete, .lune");
+      if (!lien || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      scene.viser(lien);
+      clearTimeout(attente);
+      attente = setTimeout(() => { location.hash = lien.getAttribute("href"); }, 650);
+    });
+    // Boutons de zoom
+    document.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => {
+      const action = b.dataset.zoom;
+      if (action === "plus") scene.zoomer(1.6);
+      else if (action === "moins") scene.zoomer(1 / 1.6);
+      else scene.recentrer();
+    }));
   }).catch(() => { /* pas de WebGL ou fichier absent : la version CSS reste en place */ });
 
   window.addEventListener("scroll", suivre, { passive: true });

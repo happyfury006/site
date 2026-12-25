@@ -170,7 +170,8 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
       pivot.add(anneau);
     }
     const periode = Number(porteur.dataset.periode) || 120, depart = Number(porteur.dataset.depart) || 0;
-    const corpsPlanete = { el: lienPlanete, objet: pivot, maille: planete, rayon: aspect.rayon, rOrbite, periode, depart, parent: null };
+    // cadrage : rayon à faire tenir dans le cadre quand on zoome sur la planète (elle et ses lunes)
+    const corpsPlanete = { el: lienPlanete, objet: pivot, maille: planete, rayon: aspect.rayon, rOrbite, periode, depart, parent: null, cadrage: aspect.rayon * 2.2 };
     astres.push(corpsPlanete);
 
     [...porteur.querySelectorAll(".lune")].forEach((lienLune, j) => {
@@ -182,9 +183,11 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
       const porteLune = new Group();
       porteLune.add(lune);
       pivot.add(porteLune);
+      corpsPlanete.cadrage = Math.max(corpsPlanete.cadrage, rLune + aspectLune.rayon * 2);
       astres.push({
         el: lienLune, objet: porteLune, maille: lune, rayon: aspectLune.rayon, rOrbite: rLune,
         periode: Number(lienLune.dataset.periode) || 40, depart: Number(lienLune.dataset.depart) || 0, parent: corpsPlanete,
+        cadrage: aspectLune.rayon * 6,
       });
     });
   });
@@ -202,7 +205,15 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
   // ---------- Cadrage ----------
   // Le système vise le centre du bloc .systeme-solaire (sous le titre, ou à droite de lui sur
   // écran large) et prend sa largeur ; la caméra recule juste ce qu'il faut.
-  let L = 1, H = 1, cadre = { x: 0, y: 0, l: 1, h: 1 }, distance = 40;
+  let L = 1, H = 1, cadre = { x: 0, y: 0, l: 1, h: 1 }, centre = { x: 0, y: 0 }, distance = 40;
+  // Zoom : « libre » est le réglage du visiteur (boutons, pincement, Ctrl + molette, glisser) ;
+  // « focus » est l'astre visé après un clic, que la caméra suit sur son orbite ; « vue » est
+  // ce qui est affiché, qui rejoint l'un ou l'autre en douceur.
+  const ZOOM_MAX = 6;
+  const libre = { zoom: 1, x: 0, z: 0 };
+  const vue = { zoom: 1, x: 0, z: 0, decalage: 0 };
+  let focus = null;
+  let actif = false;          // vrai une fois la galaxie arrivée : avant, le zoom ne répond pas
   const INCLINAISON = MathUtils.degToRad(33);
   const mesurer = () => {
     L = conteneur.clientWidth || 1; H = conteneur.clientHeight || 1;
@@ -210,8 +221,8 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
     camera.aspect = L / H;
     const rc = conteneur.getBoundingClientRect(), rs = systeme.getBoundingClientRect();
     cadre = { x: rs.left - rc.left, y: rs.top - rc.top, l: rs.width || L, h: rs.height || H };
-    const cx = cadre.x + cadre.l / 2, cy = cadre.y + cadre.h / 2;
-    camera.setViewOffset(L, H, L / 2 - cx, H / 2 - cy, L, H);
+    centre = { x: cadre.x + cadre.l / 2, y: cadre.y + cadre.h / 2 };
+    camera.setViewOffset(L, H, L / 2 - centre.x - vue.decalage, H / 2 - centre.y, L, H);
     // rayon voulu à l'écran, en pixels : la moitié du cadre, moins une marge pour les étiquettes
     // largeur : le diamètre tient dans le cadre ; hauteur : l'ellipse vue de biais (≈ sin de l'inclinaison) aussi
     const voulu = Math.min(cadre.l * 0.47, (cadre.h * 0.44) / Math.sin(INCLINAISON));
@@ -227,6 +238,102 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
     souris.x = (e.clientX / window.innerWidth) * 2 - 1;
     souris.y = (e.clientY / window.innerHeight) * 2 - 1;
   }, { passive: true });
+
+  // ---------- Zoom et déplacement ----------
+  const rayon = new Vector3(), sol = new Vector3();
+  // point du plan des orbites (y = 0) sous un point de l'écran (coordonnées dans le conteneur)
+  const pointSol = (sx, sy) => {
+    rayon.set((sx / L) * 2 - 1, -((sy / H) * 2 - 1), 0.5).unproject(camera).sub(camera.position).normalize();
+    if (rayon.y > -0.01) return null;
+    const t = -camera.position.y / rayon.y;
+    return sol.copy(camera.position).addScaledVector(rayon, t);
+  };
+  // la cible reste près du système : plus on zoome, plus on peut s'éloigner du soleil
+  const borner = () => {
+    libre.zoom = Math.min(ZOOM_MAX, Math.max(1, libre.zoom));
+    const max = RAYON_SYSTEME * (1 - 1 / libre.zoom) * 1.1, r = Math.hypot(libre.x, libre.z);
+    if (r > max) { libre.x *= max / r; libre.z *= max / r; }
+    conteneur.classList.toggle("zoome", libre.zoom > 1.02 || !!focus);
+  };
+  // quitter le focus en gardant ce qui est affiché comme point de départ
+  const lacher = () => {
+    if (!focus) return;
+    focus = null;
+    libre.zoom = vue.zoom; libre.x = vue.x; libre.z = vue.z;
+  };
+  // zoom d'un facteur f autour d'un point de l'écran : ce point reste sous le doigt (homothétie)
+  const zoomer = (f, sx = centre.x, sy = centre.y) => {
+    if (!actif) return;
+    lacher();
+    const avantZoom = libre.zoom;
+    libre.zoom = Math.min(ZOOM_MAX, Math.max(1, libre.zoom * f));
+    const k = avantZoom / libre.zoom;
+    const P = pointSol(sx, sy);
+    if (P) {
+      const px = P.x, pz = P.z - systeme3d.position.z;
+      libre.x = px + (libre.x - px) * k;
+      libre.z = pz + (libre.z - pz) * k;
+    }
+    borner();
+  };
+  const recentrer = () => { focus = null; libre.zoom = 1; libre.x = 0; libre.z = 0; borner(); };
+
+  const zone = systeme.closest(".couche-galaxie") || systeme;
+  const local = (e) => { const r = conteneur.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  zone.addEventListener("wheel", (e) => {
+    if (!actif || !(e.ctrlKey || e.metaKey)) return;    // la molette seule fait défiler la page
+    e.preventDefault();
+    zoomer(Math.exp(-e.deltaY * 0.01), ...local(e));
+  }, { passive: false });
+  // Safari (pavé tactile) : pincement en « gesture »
+  let echelleGeste = 1;
+  zone.addEventListener("gesturestart", (e) => { if (actif) { e.preventDefault(); echelleGeste = 1; } });
+  zone.addEventListener("gesturechange", (e) => {
+    if (!actif) return;
+    e.preventDefault();
+    zoomer(e.scale / echelleGeste, ...local(e));
+    echelleGeste = e.scale;
+  });
+
+  // glisser (souris ou un doigt, une fois zoomé) et pincer (deux doigts)
+  const doigts = new Map();
+  let glisse = 0, ecartAvant = 0;
+  zone.addEventListener("dragstart", (e) => e.preventDefault());
+  zone.addEventListener("pointerdown", (e) => {
+    if (!actif || e.target.closest("button, .entete") || (e.pointerType === "mouse" && e.button !== 0)) return;
+    doigts.set(e.pointerId, local(e));
+    glisse = 0;
+    if (doigts.size === 2) { const [a, b] = [...doigts.values()]; ecartAvant = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  window.addEventListener("pointermove", (e) => {
+    const avantPt = doigts.get(e.pointerId);
+    if (!avantPt) return;
+    const ici = local(e);
+    if (doigts.size === 2) {
+      doigts.set(e.pointerId, ici);
+      const [a, b] = [...doigts.values()];
+      const ecart = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (ecartAvant > 0) zoomer(ecart / ecartAvant, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      ecartAvant = ecart;
+      glisse = 99;
+      return;
+    }
+    glisse += Math.hypot(ici[0] - avantPt[0], ici[1] - avantPt[1]);
+    doigts.set(e.pointerId, ici);
+    if (glisse < 6 || (libre.zoom <= 1.02 && !focus)) return;   // pas zoomé : rien à déplacer
+    const A = pointSol(...avantPt);
+    const ax = A?.x, az = A?.z;
+    const B = A && pointSol(...ici);
+    if (!B) return;
+    lacher();
+    libre.x += ax - B.x; libre.z += az - B.z;
+    borner();
+  });
+  const fin = (e) => { doigts.delete(e.pointerId); ecartAvant = 0; };
+  window.addEventListener("pointerup", fin);
+  window.addEventListener("pointercancel", fin);
+  // un clic à la fin d'un glissement n'ouvre pas la fiche de l'astre lâché
+  zone.addEventListener("click", (e) => { if (glisse >= 6) { e.preventDefault(); e.stopPropagation(); glisse = 0; } }, true);
 
   // ---------- Image ----------
   let p = 0;
@@ -265,10 +372,30 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
     systeme3d.position.z = -420 * (1 - arrive);
     // La caméra vise toujours le centre du système (droit devant pendant le saut) et monte
     // peu à peu sur un arc autour de lui : le système reste au centre pendant la bascule.
+    // Zoom : la vue rejoint le focus (qui suit son astre) ou le réglage libre
+    let zc = libre.zoom, xc = libre.x, zzc = libre.z, dc = 0;
+    if (focus) {
+      focus.objet.getWorldPosition(v);
+      xc = v.x; zzc = v.z - systeme3d.position.z;
+      zc = Math.min(8, Math.max(1.5, RAYON_SYSTEME / focus.cadrage));
+      // écran large : la fiche s'ouvre à droite, l'astre se place dans la place qui reste à gauche
+      if (L >= 1100) dc = (L - Math.min(660, L - 32) - 48) / 2 - centre.x;
+    }
+    const lisse = 1 - Math.exp(-dt / 0.28);
+    vue.zoom += (zc - vue.zoom) * lisse;
+    vue.x += (xc - vue.x) * lisse;
+    vue.z += (zzc - vue.z) * lisse;
+    if (Math.abs(dc - vue.decalage) > 0.1) {
+      vue.decalage += (dc - vue.decalage) * lisse;
+      camera.setViewOffset(L, H, L / 2 - centre.x - vue.decalage, H / 2 - centre.y, L, H);
+    }
+    // le zoom ne vaut qu'une fois arrivé : en remontant dans le générique, il s'efface
+    const g = doux(etape(p, 0.9, 0.95));
+    const dist = distance / (1 + (vue.zoom - 1) * g), tx = vue.x * g, tz = vue.z * g;
     const azimut = souris.cx * (0.04 + 0.08 * k);
     const hauteur = (INCLINAISON + souris.cy * 0.05) * k - souris.cy * 0.03 * (1 - k);
-    camera.position.set(Math.sin(azimut) * Math.cos(hauteur) * distance, Math.sin(hauteur) * distance, Math.cos(azimut) * Math.cos(hauteur) * distance);
-    vise.set(0, 0, systeme3d.position.z);
+    camera.position.set(tx + Math.sin(azimut) * Math.cos(hauteur) * dist, Math.sin(hauteur) * dist, tz + Math.cos(azimut) * Math.cos(hauteur) * dist);
+    vise.set(tx, 0, tz + systeme3d.position.z);
     camera.lookAt(vise);
     // léger roulis pendant le saut
     camera.rotateZ(Math.sin(saut * Math.PI) * 0.05 * (1 - k));
@@ -338,7 +465,21 @@ export default function creer({ scene: conteneur, systeme, petit = false }) {
   regler();
 
   return {
-    progression(valeur) { p = valeur; },
+    progression(valeur) {
+      p = valeur;
+      actif = p >= 0.95;
+      if (p < 0.9 && (focus || libre.zoom !== 1)) recentrer();   // retour au générique : on repart du système entier
+    },
     remesurer: mesurer,
+    // vise l'astre dont le lien est el (null : revient au réglage libre) ; renvoie vrai si l'astre existe
+    viser(el) {
+      const a = el && astres.find((x) => x.el === el);
+      if (el && !a) return false;
+      focus = a || null;
+      borner();
+      return true;
+    },
+    zoomer: (f) => zoomer(f),
+    recentrer,
   };
 }

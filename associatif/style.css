@@ -627,6 +627,46 @@ h1, h2 { font-family: var(--titre); font-weight: 700; line-height: 1.15; margin:
   box-shadow: 0 0 0 2px rgba(255, 232, 31, 0.85), 0 0 26px rgba(255, 232, 31, 0.35);
 }
 
+/* Zoom (version 3D seulement) : boutons en bas à droite de la carte. Une fois zoomé, un doigt
+   déplace la vue au lieu de faire défiler la page (classe .zoome posée par galaxie3d.js). */
+.zoom { display: none; }
+.mode-3d .zoom {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1100;   /* au-dessus des liens des astres, dont l'ordre va jusqu'à 1000 */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+}
+.zoom button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--jaune-doux);
+  border-radius: 50%;
+  background: rgba(3, 4, 10, 0.75);
+  color: var(--jaune);
+  font: 700 1.25rem/1 var(--titre);
+  cursor: pointer;
+}
+.zoom button:hover, .zoom button:focus-visible { border-color: var(--jaune); box-shadow: 0 0 14px rgba(255, 232, 31, 0.35); outline: none; }
+.zoom-aide { flex-basis: 100%; margin: 2px 0 0; text-align: right; font-family: var(--mono); font-size: 0.7rem; color: var(--texte-doux); }
+@media (pointer: coarse) { .zoom-aide { display: none; } }
+.mode-3d .couche-galaxie { touch-action: pan-y; }
+.mode-3d .intro-scene.zoome .couche-galaxie { touch-action: none; cursor: grab; }
+.mode-3d .intro-scene.zoome .couche-galaxie:active { cursor: grabbing; }
+/* zoomé : le titre s'efface pour laisser voir les astres qui passent dessous */
+.mode-3d .couche-galaxie .entete { transition: opacity 0.4s; }
+.mode-3d .intro-scene.zoome .couche-galaxie .entete { opacity: calc(var(--titre-o, 1) * 0.25); }
+/* fiche ouverte en 3D : la caméra a plongé sur l'astre, on le laisse voir derrière */
+.mode-3d .fiche { background: rgba(3, 4, 10, 0.5); backdrop-filter: none; }
+@media (min-width: 1100px) {
+  .mode-3d .fiche { justify-items: end; padding-right: 32px; background: linear-gradient(90deg, transparent 30%, rgba(3, 4, 10, 0.75)); }
+}
+
 /* ===== Mouvement réduit : script.js ne s'active pas (page immobile, intro en texte) ===== */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
