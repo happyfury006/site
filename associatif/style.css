@@ -612,7 +612,7 @@ html:not(.mode-3d) .lune:not(:hover):not(:focus-visible) span { display: none; }
   z-index: 3;
   pointer-events: none;
   background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95), rgba(170, 210, 255, 0.55) 35%, transparent 75%);
-  opacity: var(--flash, 0);
+  opacity: max(var(--flash, 0), var(--saut, 0));  /* --saut : éclair au milieu d'un saut entre galaxie et système */
 }
 .mode-3d .soleil { top: 0; left: 0; width: auto; background: none; box-shadow: none; animation: none; pointer-events: none; z-index: 1; }
 .mode-3d .soleil span { text-shadow: 0 0 10px rgba(255, 230, 150, 0.9); }
@@ -642,6 +642,32 @@ html:not(.mode-3d) .lune:not(:hover):not(:focus-visible) span { display: none; }
 .mode-3d .lune span { transition: opacity 0.3s; }
 .mode-3d .intro-scene:not(.lunes-nommees) .lune:not(:hover):not(:focus-visible) span { opacity: 0; }
 .mode-3d .couche-galaxie .entete { opacity: var(--titre-o, 1); }
+/* Galaxie et systèmes (classes posées par galaxie3d.js) : dans la galaxie, seules les étoiles
+   (les .planete du HTML) sont des liens, avec leur nom dessous ; dans un système (.vue-systeme),
+   on ne garde que son étoile (.porteur.courant) et ses planètes (les .lune). Pendant un saut, aucun. */
+.mode-3d .intro-scene:not(.vue-systeme) .lune,
+.mode-3d .vue-systeme .porteur:not(.courant) .planete,
+.mode-3d .vue-systeme .porteur:not(.courant) .lune,
+.mode-3d .vue-systeme .soleil,
+.mode-3d .en-saut .planete, .mode-3d .en-saut .lune, .mode-3d .en-saut .soleil { visibility: hidden; }
+.mode-3d .planete span {
+  position: absolute;
+  top: 100%;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: rgba(3, 4, 10, 0.55);
+  font-size: clamp(0.75rem, 1.6cqw, 1rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.mode-3d .soleil small { display: block; }
+.mode-3d .zoom [data-zoom="galaxie"] { display: none; }
+.mode-3d .vue-systeme .zoom [data-zoom="galaxie"] { display: block; }
+.mode-3d .vue-systeme .couche-galaxie .entete { opacity: calc(var(--titre-o, 1) * 0.25); }
+.texte-3d { display: none; }
+.mode-3d .texte-3d { display: inline; }
+.mode-3d .texte-2d { display: none; }
 /* survol ou focus : un réticule de visée autour de l'astre */
 .mode-3d .planete:hover, .mode-3d .planete:focus-visible, .mode-3d .lune:hover, .mode-3d .lune:focus-visible {
   box-shadow: 0 0 0 2px rgba(255, 232, 31, 0.85), 0 0 26px rgba(255, 232, 31, 0.35);

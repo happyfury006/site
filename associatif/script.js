@@ -1,7 +1,8 @@
 // Animations de la galaxie associative. Sans ce script, la page reste complète :
 // l'introduction s'affiche comme du texte et les astres sont fixes mais cliquables.
 // Avec WebGL, galaxie3d.js (Three.js, chargé à part) dessine toute l'introduction en 3D :
-// champ d'étoiles, saut en hyperespace et système solaire ; sans WebGL, la version CSS reste.
+// champ d'étoiles, saut en hyperespace, galaxie et ses systèmes ; sans WebGL, la version CSS
+// (un seul système solaire) reste.
 (() => {
   // « Réduire les animations » : on laisse la page immobile
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -153,12 +154,14 @@
     galaxie3d = scene;
     requestAnimationFrame(() => { scene.remesurer(); scene.progression(affiche); });
 
-    // Clic sur un astre : la caméra plonge d'abord vers lui, puis sa fiche s'ouvre
+    // Clic sur une étoile de la galaxie : saut en hyperespace dans son système.
+    // Clic sur un astre d'un système : la caméra plonge d'abord vers lui, puis sa fiche s'ouvre.
     let attente = 0;
     document.querySelector(".systeme-solaire").addEventListener("click", (e) => {
       const lien = e.target.closest(".planete, .lune");
       if (!lien || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
+      if (scene.dansGalaxie()) { scene.entrer(lien); return; }
       scene.viser(lien);
       clearTimeout(attente);
       attente = setTimeout(() => { location.hash = lien.getAttribute("href"); }, 650);
@@ -168,6 +171,7 @@
       const action = b.dataset.zoom;
       if (action === "plus") scene.zoomer(1.6);
       else if (action === "moins") scene.zoomer(1 / 1.6);
+      else if (action === "galaxie") scene.galaxie();
       else scene.recentrer();
     }));
   }).catch(() => { /* pas de WebGL ou fichier absent : la version CSS reste en place */ });

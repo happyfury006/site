@@ -55,7 +55,7 @@
       <header class="entete">
         <h1>La galaxia asociativa</h1>
         <div class="sabre" aria-hidden="true"><span class="sabre-poignee"></span><span class="sabre-lame"></span></div>
-        <p class="sous-titre">Mi participación en el ISIMA, planeta a planeta. Haz clic en un planeta o una luna para abrir su ficha.</p>
+        <p class="sous-titre"><span class="texte-2d">Mi participación en el ISIMA, planeta a planeta. Haz clic en un planeta o una luna para abrir su ficha.</span><span class="texte-3d">Mi participación en el ISIMA, sistema por sistema. Haz clic en una estrella para saltar a ella por el hiperespacio y luego en un astro para abrir su ficha.</span></p>
       </header>
       <div class="systeme-solaire">
         <div class="soleil" aria-hidden="true"><span>ISIMA</span><small>45.76° N · 3.11° E</small></div>
@@ -105,11 +105,12 @@
           </div>
         </div>
       </div>
-      <div class="zoom" role="group" aria-label="Zoom en el sistema solar">
+      <div class="zoom" role="group" aria-label="Zoom en el mapa">
         <button type="button" data-zoom="plus" aria-label="Acercar" title="Acercar">+</button>
         <button type="button" data-zoom="moins" aria-label="Alejar" title="Alejar">−</button>
-        <button type="button" data-zoom="centre" aria-label="Ver todo el sistema" title="Ver todo el sistema">⟲</button>
-        <p class="zoom-aide">Ctrl + rueda o pellizcar: zoom · arrastrar: moverse</p>
+        <button type="button" data-zoom="centre" aria-label="Ver todo el mapa" title="Ver todo el mapa">⟲</button>
+        <button type="button" data-zoom="galaxie" aria-label="Volver a la galaxia" title="Volver a la galaxia">✦</button>
+        <p class="zoom-aide">Ctrl + rueda o pellizcar: zoom (hasta el final para entrar en un sistema o salir) · arrastrar: moverse</p>
       </div>
     </div>
   </div>
@@ -118,10 +119,10 @@
 <article class="fiche" id="fiche-bde" aria-labelledby="titre-bde">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Planeta</p>
+    <p class="fiche-type"><span class="texte-2d">Planeta</span><span class="texte-3d">Estrella</span></p>
     <h2 id="titre-bde">El BDE del ISIMA</h2>
     <p>La asociación de estudiantes (Bureau des élèves, BDE) da vida a la escuela: socios, áreas, clubes, eventos, tienda y transacciones. A su alrededor gira la mayor parte de mi participación asociativa.</p>
-    <p>Cinco lunas giran alrededor de este planeta:</p>
+    <p><span class="texte-2d">Cinco lunas giran alrededor de este planeta:</span><span class="texte-3d">Cinco planetas giran alrededor de esta estrella:</span></p>
     <ul class="liens-fiche">
       <li><a href="#fiche-ca">El consejo de administración</a></li>
       <li><a href="#fiche-weekend">El fin de semana de acogida, del que fui tesorero</a></li>
@@ -135,7 +136,7 @@
 <article class="fiche" id="fiche-ca" aria-labelledby="titre-ca">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna del BDE</p>
+    <p class="fiche-type"><span class="texte-2d">Luna del BDE</span><span class="texte-3d">Planeta del sistema BDE</span></p>
     <h2 id="titre-ca">Consejo de administración</h2>
     <p class="role">Miembro del consejo de administración y responsable de logística del BDE · febrero de 2024 – febrero de 2025</p>
     <p>Durante un mandato de un año, participé en las decisiones que dieron vida a las asociaciones de la escuela. Mi misión principal era la logística:</p>
@@ -155,7 +156,7 @@
 <article class="fiche" id="fiche-weekend" aria-labelledby="titre-weekend">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna del BDE</p>
+    <p class="fiche-type"><span class="texte-2d">Luna del BDE</span><span class="texte-3d">Planeta del sistema BDE</span></p>
     <h2 id="titre-weekend">El fin de semana de acogida</h2>
     <p class="role">Tesorero</p>
     <div class="chiffres">
@@ -176,7 +177,7 @@
 <article class="fiche" id="fiche-site" aria-labelledby="titre-site">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna del BDE</p>
+    <p class="fiche-type"><span class="texte-2d">Luna del BDE</span><span class="texte-3d">Planeta del sistema BDE</span></p>
     <h2 id="titre-site">El rediseño del sitio web del BDE</h2>
     <p class="role">Desarrollador fullstack, equipo de 3 · en curso</p>
     <p>El sitio debe responder a una necesidad que crece cada año: automatizar las tareas recurrentes de los miembros del BDE. El rediseño sustituye el antiguo sitio por una API Django y una interfaz React, apoyadas en PostgreSQL, con permisos que permiten a cada organización gestionarse por sí misma.</p>
@@ -196,7 +197,7 @@
 <article class="fiche" id="fiche-drezzing" aria-labelledby="titre-drezzing">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Planeta</p>
+    <p class="fiche-type"><span class="texte-2d">Planeta</span><span class="texte-3d">Estrella</span></p>
     <h2 id="titre-drezzing">Drezzing</h2>
     <p class="role">Cofundador · secretario del consejo · 2024 – 2025</p>
     <p>Drezzing vende telas y objetos con los colores del ISIMA y de sus promociones. Secretario del consejo desde su creación en 2024 hasta 2025, también eché una mano a mis compañeros allí donde hacía falta:</p>
@@ -221,7 +222,7 @@
 <article class="fiche" id="fiche-boutique" aria-labelledby="titre-boutique">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna de Drezzing</p>
+    <p class="fiche-type"><span class="texte-2d">Luna de Drezzing</span><span class="texte-3d">Planeta del sistema Drezzing</span></p>
     <h2 id="titre-boutique">La tienda en línea</h2>
     <p class="role">Colaborador front-end, equipo de 2</p>
     <p>Un front SvelteKit conectado a Medusa, una solución de comercio electrónico de código abierto que gestiona el catálogo, el carrito y los pagos. Partimos de cero, sin maqueta, y revisamos la arquitectura varias veces a medida que el sitio tomaba forma.</p>
@@ -241,7 +242,7 @@
 <article class="fiche" id="fiche-soirees" aria-labelledby="titre-soirees">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna del BDE</p>
+    <p class="fiche-type"><span class="texte-2d">Luna del BDE</span><span class="texte-3d">Planeta del sistema BDE</span></p>
     <h2 id="titre-soirees">Las fiestas del BDE</h2>
     <p class="role">Miembro del consejo de administración</p>
     <div class="chiffres">
@@ -262,7 +263,7 @@
 <article class="fiche" id="fiche-zzevent" aria-labelledby="titre-zzevent">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna del BDE</p>
+    <p class="fiche-type"><span class="texte-2d">Luna del BDE</span><span class="texte-3d">Planeta del sistema BDE</span></p>
     <h2 id="titre-zzevent">El ZZ Event</h2>
     <p class="role">Miembro de la organización</p>
     <p>El ZZ Event es un maratón benéfico de streaming de 48 horas. Como miembro del BDE, participé en su organización.</p>
@@ -273,7 +274,7 @@
 <article class="fiche" id="fiche-clubs" aria-labelledby="titre-clubs">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Planeta</p>
+    <p class="fiche-type"><span class="texte-2d">Planeta</span><span class="texte-3d">Estrella</span></p>
     <h2 id="titre-clubs">Los clubes</h2>
     <p class="role">Miembro voluntario</p>
     <p>Alrededor del BDE giran los clubes de la escuela. Fui miembro de dos de ellos:</p>
@@ -288,7 +289,7 @@
 <article class="fiche" id="fiche-rezzo" aria-labelledby="titre-rezzo">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna de los clubes</p>
+    <p class="fiche-type"><span class="texte-2d">Luna de los clubes</span><span class="texte-3d">Planeta del sistema de los clubes</span></p>
     <h2 id="titre-rezzo">Rezzo</h2>
     <p class="role">Miembro voluntario</p>
     <p>Rezzo es el club de videojuegos de la escuela. Eché una mano con:</p>
@@ -303,7 +304,7 @@
 <article class="fiche" id="fiche-isimalt" aria-labelledby="titre-isimalt">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna de los clubes</p>
+    <p class="fiche-type"><span class="texte-2d">Luna de los clubes</span><span class="texte-3d">Planeta del sistema de los clubes</span></p>
     <h2 id="titre-isimalt">ISIMALT</h2>
     <p class="role">Miembro</p>
     <p>ISIMALT es el club de elaboración de cerveza de la escuela. Cada año, el club constituye una reserva de producción y crea momentos de convivencia en torno a catas.</p>
@@ -314,7 +315,7 @@
 <article class="fiche" id="fiche-benevolat" aria-labelledby="titre-benevolat">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Planeta</p>
+    <p class="fiche-type"><span class="texte-2d">Planeta</span><span class="texte-3d">Estrella</span></p>
     <h2 id="titre-benevolat">Voluntario para la escuela</h2>
     <p class="role">Voluntario</p>
     <p>Fuera del BDE, también di de mi tiempo en dos grandes momentos de la escuela:</p>
@@ -329,7 +330,7 @@
 <article class="fiche" id="fiche-30ans" aria-labelledby="titre-30ans">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna del voluntariado</p>
+    <p class="fiche-type"><span class="texte-2d">Luna del voluntariado</span><span class="texte-3d">Planeta del sistema del voluntariado</span></p>
     <h2 id="titre-30ans">Los 30 años del ISIMA</h2>
     <p class="role">Voluntario</p>
     <p>Fui voluntario durante la celebración de los 30 años del ISIMA, organizada en la escuela.</p>
@@ -340,7 +341,7 @@
 <article class="fiche" id="fiche-diplomes" aria-labelledby="titre-diplomes">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Luna del voluntariado</p>
+    <p class="fiche-type"><span class="texte-2d">Luna del voluntariado</span><span class="texte-3d">Planeta del sistema del voluntariado</span></p>
     <h2 id="titre-diplomes">La graduación de 2026</h2>
     <p class="role">Voluntario</p>
     <p>Fui voluntario en la ceremonia de graduación de la promoción 2026, en la Ópera de Clermont-Ferrand.</p>
@@ -351,7 +352,7 @@
 <article class="fiche" id="fiche-karting" aria-labelledby="titre-karting">
   <div class="fiche-cadre">
     <a class="fermer" href="#galaxie" aria-label="Cerrar la ficha">×</a>
-    <p class="fiche-type">Planeta</p>
+    <p class="fiche-type"><span class="texte-2d">Planeta</span><span class="texte-3d">Estrella</span></p>
     <h2 id="titre-karting">Un evento de karting</h2>
     <p class="role">Coorganizador · asignatura de gestión de proyectos</p>
     <p>En el marco de la asignatura de gestión de proyectos, organicé con compañeros un evento de karting: una competición y un momento de convivencia a un precio asequible.</p>
